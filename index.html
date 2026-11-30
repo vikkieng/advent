@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Winter Advent Calendar 🎄</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Georgia', serif;
+    background: linear-gradient(180deg, #0a1929 0%, #1a3a5c 50%, #2d5a87 100%);
+    min-height: 100vh;
+    color: #fff;
+    overflow-x: hidden;
+    position: relative;
+  }
+  
+  /* Snow animation */
+  .snow {
+    position: fixed;
+    top: -10px;
+    color: #fff;
+    user-select: none;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 1;
+    opacity: 0.8;
+  }
+  
+  @keyframes fall {
+    0% { transform: translateY(-10vh) translateX(0); }
+    100% { transform: translateY(110vh) translateX(50px); }
+  }
+  
+  header {
+    text-align: center;
+    padding: 40px 20px 20px;
+    position: relative;
+    z-index: 2;
+  }
+  
+  h1 {
+    font-size: 2.8rem;
+    color: #ffd700;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.3);
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+  }
+  
+  .subtitle {
+    font-size: 1.1rem;
+    color: #b8d4f0;
+    font-style: italic;
+    margin-bottom: 20px;
+  }
+  
+  .progress-container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 5px;
+    backdrop-filter: blur(5px);
+  }
+  
+  .progress-bar {
+    height: 20px;
+    background: linear-gradient(90deg, #ff6b6b, #ffd700, #4ecdc4);
+    border-radius: 15px;
+    width: 0%;
+    transition: width 0.8s ease;
+    text-align: center;
+    font-size: 0.85rem;
+    line-height: 20px;
+    font-weight: bold;
+    color: #1a3a5c;
+  }
+  
+  .stats {
+    margin-top: 10px;
+    font-size: 0.95rem;
+    color: #b8d4f0;
+  }
+  
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 15px;
+    padding: 30px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+  
+  @media (max-width: 900px) {
+    .calendar { grid-template-columns: repeat(5, 1fr); }
+    h1 { font-size: 2rem; }
+  }
+  
+  @media (max-width: 600px) {
+    .calendar { grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 20px 10px; }
+    h1 { font-size: 1.6rem; }
+  }
+  
+  .door {
+    aspect-ratio: 1;
+    perspective: 1000px;
+    cursor: pointer;
+    position: relative;
+  }
+  
+  .door-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.8s;
+    transform-style: preserve-3d;
+  }
+  
+  .door.open .door-inner {
+    transform: rotateY(-160deg);
+  }
+  
+  .door-front, .door-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  }
+  
+  .door-front {
+    background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+    border: 3px solid #ffd700;
+    color: #ffd700;
+    font-size: 2.2rem;
+    flex-direction: column;
+  }
+  
+  .door-front::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    border: 1px dashed rgba(255,215,0,0.4);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+  
+  .door-front .date {
+    font-size: 0.7rem;
+    color: #fff;
+    margin-top: 5px;
+    letter-spacing: 1px;
+  }
+  
+  .door.locked .door-front {
+    background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+    border-color: #718096;
+    color: #a0aec0;
+    cursor: not-allowed;
+  }
+  
+  .door.locked .door-front::after {
+    content: '🔒';
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 0.9rem;
+  }
+  
+  .door.completed .door-front {
+    background: linear-gradient(135deg, #2d8659 0%, #1a5c3a 100%);
+    border-color: #ffd700;
+  }
+  
+  .door.completed .door-front::after {
+    content: '✓';
+    position: absolute;
+    top: 5px;
+    right: 8px;
+    font-size: 1.2rem;
+    color: #ffd700;
+  }
+  
+  .door-back {
+    background: linear-gradient(135deg, #fff5e1 0%, #ffe4b5 100%);
+    color: #8b0000;
+    transform: rotateY(180deg);
+    font-size: 2rem;
+    flex-direction: column;
+    padding: 10px;
+    text-align: center;
+  }
+  
+  .door-back .emoji {
+    font-size: 2rem;
+    margin-bottom: 5px;
+  }
+  
+  .door-back .label {
+    font-size: 0.7rem;
+    color: #8b0000;
+    font-weight: normal;
+  }
+  
+  .door:not(.locked):hover .door-front {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(255,215,0,0.5);
+  }
+  
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.75);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(5px);
+  }
+  
+  .modal-overlay.active {
+    display: flex;
+    animation: fadeIn 0.3s;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .modal {
+    background: linear-gradient(135deg, #fff5e1 0%, #ffffff 100%);
+    color: #2d3748;
+    border-radius: 20px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 30px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    border: 4px solid #ffd700;
+    animation: slideUp 0.4s;
+  }
+  
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  
+  .modal-header {
+    text-align: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px dashed #c41e3a;
+  }
+  
+  .modal-day {
+    font-size: 1rem;
+    color: #c41e3a;
+    font-weight: bold;
+    letter-spacing: 2px;
+  }
+  
+  .modal-title {
+    font-size: 1.6rem;
+    color: #1a3a5c;
+    margin: 8px 0;
+  }
+  
+  .modal-emoji {
+    font-size: 3rem;
+    margin: 10px 0;
+  }
+  
+  .modal-task {
+    background: #f7f9fc;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 15px 0;
+    border-left: 4px solid #c41e3a;
+    line-height: 1.6;
+  }
+  
+  .modal-task strong {
+    color: #c41e3a;
+  }
+  
+  .modal textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 12px;
+    border: 2px solid #b8d4f0;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 1rem;
+    resize: vertical;
+    margin: 10px 0;
+    background: #fff;
+  }
+  
+  .modal textarea:focus {
+    outline: none;
+    border-color: #c41e3a;
+  }
+  
+  .modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+  }
+  
+  .btn {
+    flex: 1;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    min-width: 120px;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, #c41e3a, #8b0000);
+    color: #fff;
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(196,30,58,0.4);
+  }
+  
+  .btn-secondary {
+    background: #e2e8f0;
+    color: #2d3748;
+  }
+  
+  .btn-secondary:hover {
+    background: #cbd5e0;
+  }
+  
+  .btn-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 1.8rem;
+    cursor: pointer;
+    color: #8b0000;
+    line-height: 1;
+  }
+  
+  .saved-note {
+    background: #d4edda;
+    color: #155724;
+    padding: 10px;
+    border-radius: 8px;
+    margin: 10px 0;
+    text-align: center;
+    font-size: 0.9rem;
+    display: none;
+  }
+  
+  .saved-note.show {
+    display: block;
+    animation: fadeIn 0.3s;
+  }
+  
+  footer {
+    text-align: center;
+    padding: 30px 20px;
+    color: #b8d4f0;
+    font-size: 0.9rem;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .reset-btn {
+    background: rgba(255,255,255,0.1);
+    color: #b8d4f0;
+    border: 1px solid #b8d4f0;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    margin-top: 10px;
+    font-size: 0.85rem;
+  }
+  
+  .reset-btn:hover {
+    background: rgba(255,255,255,0.2);
+  }
+  
+  .locked-message {
+    text-align: center;
+    color: #ffd700;
+    padding: 10px;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎄 English Winter Advent Calendar 🎄</h1>
+  <p class="subtitle">31 days of festive English learning — December 2026</p>
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar">0 / 31 completed</div>
+  </div>
+  <p class="stats" id="stats">A new task unlocks every day in December!</p>
+</header>
+
+<div class="calendar" id="calendar"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="btn-close" onclick="closeModal()">×</button>
+    <div class="modal-header">
+      <div class="modal-day" id="modalDay"></div>
+      <div class="modal-emoji" id="modalEmoji"></div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+    </div>
+    <div class="modal-task" id="modalTask"></div>
+    <div id="modalInput"></div>
+    <div class="saved-note" id="savedNote">✓ Your answer has been saved!</div>
+    <div class="modal-buttons">
+      <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+      <button class="btn btn-primary" id="saveBtn" onclick="saveAnswer()">Save & Complete</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>Made with ❤️ for English learners everywhere</p>
+  <button class="reset-btn" onclick="resetProgress()">Reset My Progress</button>
+</footer>
+
+<script>
+  // Create snow
+  function createSnow() {
+    const snowflakes = ['❄', '❅', '❆', '•'];
+    for (let i = 0; i < 40; i++) {
+      const snow = document.createElement('div');
+      snow.className = 'snow';
+      snow.textContent = snowflakes[Math.floor(Math.random() * snowflakes.length)];
+      snow.style.left = Math.random() * 100 + 'vw';
+      snow.style.fontSize = (Math.random() * 15 + 8) + 'px';
+      snow.style.animationDuration = (Math.random() * 8 + 5) + 's';
+      snow.style.animationDelay = Math.random() * 10 + 's';
+      snow.style.opacity = Math.random() * 0.6 + 0.3;
+      document.body.appendChild(snow);
+    }
+  }
+  createSnow();
+  
+  // 31 English tasks with winter themes
+  const tasks = [
+    { emoji: '⛄', title: 'Winter Warm-Up', task: '<strong>Task:</strong> Write 5 sentences about your favorite winter activity. Use at least 3 adjectives (e.g., cold, cozy, exciting).<br><br><em>Example: "I love building snowmen on cold, snowy mornings."</em>' },
+    { emoji: '📚', title: 'Winter Vocabulary', task: '<strong>Task:</strong> Learn and write down 5 new winter-related English words. For each word, write a sentence using it.<br><br><em>Words to try: blizzard, frosty, igloo, mitten, hibernate</em>' },
+    { emoji: '🎵', title: 'Winter Song', task: '<strong>Task:</strong> Listen to "Let It Snow" or "Winter Wonderland" and write down 5 new words or phrases you hear. Then write what the song is about in 2-3 sentences.' },
+    { emoji: '✉️', title: 'Letter to Santa', task: '<strong>Task:</strong> Write a short letter to Santa Claus (or the Winter Spirit) in English. Include: greeting, 3 wishes, reason for each wish, and a proper closing.<br><br><em>Remember letter format: Dear..., Body, Sincerely/Yours,</em>' },
+    { emoji: '🌨️', title: 'Snowy Scene', task: '<strong>Task:</strong> Describe a winter scene using your 5 senses. Write one sentence for each: What do you SEE? HEAR? SMELL? FEEL? TASTE? (Imagine drinking hot chocolate!)' },
+    { emoji: '💬', title: 'Winter Idioms', task: '<strong>Task:</strong> Learn these 4 winter idioms and write a sentence for each:<br>• <em>"Break the ice"</em> • <em>"Snowed under"</em> • <em>"Cold shoulder"</em> • <em>"On thin ice"</em>' },
+    { emoji: '📖', title: 'Mini Story', task: '<strong>Task:</strong> Write a short story (8-10 sentences) about a magical winter day. Use these words: suddenly, snow, forest, discovered, amazing, but, finally.' },
+    { emoji: '🌍', title: 'Christmas Around the World', task: '<strong>Task:</strong> Research how ONE country celebrates winter holidays. Write 5 facts in English. Include: the country, traditions, foods, and greetings.' },
+    { emoji: '📝', title: 'Past Tense Practice', task: '<strong>Task:</strong> Write 5 sentences about your last winter holiday using the PAST TENSE. Use irregular verbs like: went, saw, ate, had, made, took.' },
+    { emoji: '📔', title: 'Snowy Diary', task: '<strong>Task:</strong> Write a diary entry (Dear Diary...) about waking up to a snowy morning. Include your feelings, what you did, and what you plan to do next.' },
+    { emoji: '🎶', title: 'Lyrics Gap-Fill', task: '<strong>Task:</strong> Find lyrics to "Jingle Bells" online. Copy 4 lines and replace one word in each line with a synonym. Write the new version.' },
+    { emoji: '✍️', title: 'Acrostic Poem', task: '<strong>Task:</strong> Write an acrostic poem using the word WINTER or SNOWFLAKE. Each line starts with the next letter and describes winter.' },
+    { emoji: '📰', title: 'Reading Time', task: '<strong>Task:</strong> Read a short article about winter traditions (search online). Write: (1) the main idea, (2) 3 interesting facts, (3) one question you still have.' },
+    { emoji: '🎁', title: 'Thank You Note', task: '<strong>Task:</strong> Write a thank-you note to someone who gave you a gift or helped you this year. Include: what they did, how it made you feel, and why you are grateful.' },
+    { emoji: '🔍', title: 'Word Hunt', task: '<strong>Task:</strong> Find 10 English words related to winter hidden in this list (or anywhere!). Write them and create a sentence for 5 of them:<br><em>blizzard, frost, scarf, gloves, sled, icicle, reindeer, chimney, cocoa, ornament, mitten, snowman, holiday, present</em>' },
+    { emoji: '🤔', title: 'Conditionals', task: '<strong>Task:</strong> Write 5 "If..." sentences about winter using conditionals:<br>• If it snows tomorrow, I will...<br>• If I were a snowflake, I would...<br>• If I had a million snowballs, I would...' },
+    { emoji: '🏝️', title: 'Dream Holiday', task: '<strong>Task:</strong> Describe your ideal winter holiday in 8-10 sentences. Where would you go? Who with? What would you do? Use future tense: "I would go...", "I would see..."' },
+    { emoji: '🎯', title: 'Idiom Quiz', task: '<strong>Task:</strong> Match these idioms to their meanings (write sentences):<br>• "A snowball\'s chance" • "To break the ice" • "To be snowed under"<br>Then create your own winter idiom and explain it!' },
+    { emoji: '🏔️', title: 'Postcard', task: '<strong>Task:</strong> Write a postcard (80-100 words) from a winter destination (Swiss Alps, Lapland, Quebec...). Include: greeting, where you are, weather, activities, and a closing.' },
+    { emoji: '📢', title: 'Winter News', task: '<strong>Task:</strong> Write a short news report (5-6 sentences) about a winter event in your town using PASSIVE VOICE: "The streets were covered...", "Snow was expected...", "Children were seen..."' },
+    { emoji: '🕯️', title: 'Longest Night', task: '<strong>Task:</strong> The winter solstice is the longest night. Write a paragraph about light and darkness — what does winter darkness mean to you? Use contrast words: but, however, although, while.' },
+    { emoji: '🍲', title: 'Recipe Time', task: '<strong>Task:</strong> Write a simple recipe for hot chocolate or winter soup in English. Use IMPERATIVE verbs: Boil, Stir, Add, Pour, Mix, Serve. Include ingredients and 5+ steps.' },
+    { emoji: '🎊', title: 'New Year Resolutions', task: '<strong>Task:</strong> Write 5 New Year\'s resolutions in English. Use: "I will...", "I am going to...", "I plan to...". Explain WHY for each one.' },
+    { emoji: '🎅', title: 'Christmas Vocab', task: '<strong>Task:</strong> Create a Christmas vocabulary list with 15 words in 3 categories: (1) Decorations, (2) Food, (3) People/Characters. Write one sentence using 5 words from your list.' },
+    { emoji: '💭', title: 'Winter Memory', task: '<strong>Task:</strong> Write about your favorite winter memory (10-12 sentences). Use past continuous: "It was snowing...", "We were playing...". Include feelings and details.' },
+    { emoji: '🔮', title: 'Future Predictions', task: '<strong>Task:</strong> Write 5 predictions about next winter using future forms: "Next winter, it will...", "I think people are going to...", "In 2027, we will probably..."' },
+    { emoji: '⚖️', title: 'Comparatives', task: '<strong>Task:</strong> Write 8 comparative and superlative sentences about winter:<br>• Winter is ___ than summer.<br>• The ___ day of winter is...<br>• Snow is ___ than rain.<br>• The most ___ thing about winter is...' },
+    { emoji: '🌸', title: 'Winter Haiku', task: '<strong>Task:</strong> Write 3 haiku poems about winter (5-7-5 syllables).<br><em>Example:<br>Cold wind whispers low (5)<br>Snowflakes dance upon the breeze (7)<br>Winter\'s silent song (5)</em>' },
+    { emoji: '🗣️', title: 'Debate Club', task: '<strong>Task:</strong> Choose ONE topic and write arguments FOR and AGAINST (3-4 sentences each):<br>• Winter is better than summer<br>• Snow days should be school days<br>• Real trees vs. artificial Christmas trees' },
+    { emoji: '📊', title: 'Review & Reflect', task: '<strong>Task:</strong> Look back at your answers from the past 29 days. Write a reflection: (1) What did you learn? (2) What was your favorite task? (3) What was most challenging? (4) Your English goal for January.' },
+    { emoji: '🏆', title: 'Final Story', task: '<strong>Task:</strong> FINAL PROJECT! Write a complete winter story (150-200 words) with: a character, a setting, a problem, and a happy ending. Use everything you\'ve learned this month! 🎉' }
+  ];
+  
+  // Get current date info
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth() + 1; // 1-12
+  const currentDay = now.getDate();
+  const isDecember = currentMonth === 12;
+  
+  // Load progress from localStorage
+  function loadProgress() {
+    const saved = localStorage.getItem('adventProgress');
+    return saved ? JSON.parse(saved) : {};
+  }
+  
+  function saveProgress(progress) {
+    localStorage.setItem('adventProgress', JSON.stringify(progress));
+  }
+  
+  let progress = loadProgress();
+  let currentTaskDay = null;
+  
+  // Build calendar
+  function buildCalendar() {
+    const calendar = document.getElementById('calendar');
+    calendar.innerHTML = '';
+    
+    // Scramble order slightly for visual interest but keep numbers clear
+    const displayOrder = [1,8,15,22,29,4,11,18,25,2,9,16,23,30,6,13,20,27,3,10,17,24,31,7,14,21,28,5,12,19,26];
+    
+    displayOrder.forEach(day => {
+      const door = document.createElement('div');
+      door.className = 'door';
+      door.dataset.day = day;
+      
+      const isUnlocked = !isDecember ? (currentMonth > 12 || (currentMonth === 12 && currentDay >= day)) : (currentDay >= day);
+      const isCompleted = progress[day] && progress[day].completed;
+      
+      if (!isUnlocked) door.classList.add('locked');
+      if (isCompleted) door.classList.add('completed');
+      
+      door.innerHTML = `
+        <div class="door-inner">
+          <div class="door-front">
+            <div>${day}</div>
+            <div class="date">DEC</div>
+          </div>
+          <div class="door-back">
+            <div class="emoji">${tasks[day-1].emoji}</div>
+            <div class="label">Open!</div>
+          </div>
+        </div>
+      `;
+      
+      door.addEventListener('click', () => openDoor(day, isUnlocked));
+      calendar.appendChild(door);
+    });
+    
+    updateProgress();
+  }
+  
+  function openDoor(day, isUnlocked) {
+    if (!isUnlocked) {
+      alert(`🔒 This task unlocks on December ${day}!\n\nCome back on that day to start the challenge.`);
+      return;
+    }
+    
+    currentTaskDay = day;
+    const task = tasks[day - 1];
+    
+    document.getElementById('modalDay').textContent = `DECEMBER ${day}`;
+    document.getElementById('modalEmoji').textContent = task.emoji;
+    document.getElementById('modalTitle').textContent = task.title;
+    document.getElementById('modalTask').innerHTML = task.task;
+    
+    const savedAnswer = progress[day]?.answer || '';
+    document.getElementById('modalInput').innerHTML = `
+      <textarea id="answerInput" placeholder="Write your answer here...">${savedAnswer}</textarea>
+    `;
+    
+    document.getElementById('savedNote').classList.remove('show');
+    document.getElementById('modalOverlay').classList.add('active');
+    
+    // Animate door
+    const door = document.querySelector(`.door[data-day="${day}"]`);
+    door.classList.add('open');
+  }
+  
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+    if (currentTaskDay) {
+      const door = document.querySelector(`.door[data-day="${currentTaskDay}"]`);
+      if (door) door.classList.remove('open');
+    }
+    currentTaskDay = null;
+  }
+  
+  function saveAnswer() {
+    if (!currentTaskDay) return;
+    const answer = document.getElementById('answerInput').value.trim();
+    
+    if (!answer) {
+      alert('Please write your answer before saving!');
+      return;
+    }
+    
+    progress[currentTaskDay] = {
+      answer: answer,
+      completed: true,
+      completedAt: new Date().toISOString()
+    };
+    
+    saveProgress(progress);
+    
+    const door = document.querySelector(`.door[data-day="${currentTaskDay}"]`);
+    door.classList.add('completed');
+    
+    document.getElementById('savedNote').classList.add('show');
+    updateProgress();
+    
+    setTimeout(() => {
+      closeModal();
+    }, 1200);
+  }
+  
+  function updateProgress() {
+    const completed = Object.values(progress).filter(p => p.completed).length;
+    const percent = (completed / 31) * 100;
+    const bar = document.getElementById('progressBar');
+    bar.style.width = percent + '%';
+    bar.textContent = `${completed} / 31 completed`;
+    
+    const stats = document.getElementById('stats');
+    if (completed === 31) {
+      stats.innerHTML = '🏆 <strong>Congratulations!</strong> You completed all 31 days! Amazing work! 🎉';
+    } else if (completed > 0) {
+      stats.textContent = `${31 - completed} days remaining. Keep going! 💪`;
+    } else {
+      stats.textContent = 'A new task unlocks every day in December!';
+    }
+  }
+  
+  function resetProgress() {
+    if (confirm('Are you sure you want to reset ALL your progress? This cannot be undone.')) {
+      if (confirm('Really? All your answers will be lost!')) {
+        localStorage.removeItem('adventProgress');
+        progress = {};
+        buildCalendar();
+      }
+    }
+  }
+  
+  // Close modal on overlay click
+  document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if (e.target.id === 'modalOverlay') closeModal();
+  });
+  
+  // Close modal on Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+  
+  // Initialize
+  buildCalendar();
+</script>
+
+</body>
+</html>
